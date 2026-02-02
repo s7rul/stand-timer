@@ -19,12 +19,15 @@ pub struct Args {
     /// Stand time in minutes
     #[arg(long)]
     pub stand_time: u32,
+    /// start with standing
+    #[arg(long, default_value_t = false)]
+    pub start_standing: bool,
 }
 
 fn main() {
     let args = Args::parse();
 
-    let mut app = App::new(args.sit_time, args.stand_time);
+    let mut app = App::new(args.sit_time, args.stand_time, args.start_standing);
     let mut terminal = ratatui::init();
     app.run(&mut terminal).unwrap();
     ratatui::restore();
@@ -47,12 +50,12 @@ struct App {
 }
 
 impl App {
-    fn new(sit_time: u32, stand_time: u32) -> Self {
+    fn new(sit_time: u32, stand_time: u32, start_standing: bool) -> Self {
         Self {
             sit_time: Duration::minutes(sit_time as i64),
             stand_time: Duration::minutes(stand_time as i64),
             timer: Duration::minutes(sit_time as i64),
-            sit_stand: SitStanState::Sit,
+            sit_stand: if start_standing { SitStanState::Stand } else { SitStanState::Sit },
             exit: false,
         }
     }
