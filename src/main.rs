@@ -1,7 +1,13 @@
 use chrono::{Duration, Local};
 use clap::Parser;
+use kira::{
+    AudioManager, AudioManagerSettings, DefaultBackend, sound::static_sound::StaticSoundData,
+};
 use notify_rust::Notification;
-use std::io;
+use std::{
+    fs::File,
+    io::{self, BufReader},
+};
 use strum_macros::Display;
 use tui_big_text::{BigText, PixelSize};
 
@@ -19,6 +25,9 @@ pub struct Args {
     /// Stand time in minutes
     #[arg(long)]
     pub stand_time: u32,
+    /// Don't play a sound
+    #[arg(long)]
+    pub no_sound: bool,
 }
 
 fn main() {
@@ -59,6 +68,11 @@ impl App {
 
     fn run(&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
         let mut last_switch = Local::now();
+        let mut manager =
+            AudioManager::<DefaultBackend>::new(AudioManagerSettings::default()).unwrap();
+        let sound_data =
+            StaticSoundData::from_file("sound/mixkit-atm-cash-machine-key-press-2841.wav").unwrap();
+        manager.play(sound_data.clone()).unwrap();
         while !self.exit {
             let now = Local::now();
             let delta = now - last_switch;
@@ -69,6 +83,8 @@ impl App {
 
             if self.timer < Duration::zero() {
                 last_switch = now;
+
+                manager.play(sound_data.clone()).unwrap();
 
                 match self.sit_stand {
                     SitStanState::Stand => {
