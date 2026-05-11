@@ -55,7 +55,11 @@ impl App {
             sit_time: Duration::minutes(sit_time as i64),
             stand_time: Duration::minutes(stand_time as i64),
             timer: Duration::minutes(sit_time as i64),
-            sit_stand: if start_standing { SitStanState::Stand } else { SitStanState::Sit },
+            sit_stand: if start_standing {
+                SitStanState::Stand
+            } else {
+                SitStanState::Sit
+            },
             exit: false,
         }
     }
